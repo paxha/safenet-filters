@@ -1,0 +1,10 @@
+# Domains that are never blocked, even if a source lists them or a parent
+# domain. One per line; a domain also allows its subdomains.
+
+# SafeNet's own website and the places its list updates come from.
+smart-daddy.com
+github.com
+githubusercontent.com
+
+# Sign-in widget used by many sites (listed as breaking logins by anudeepND).
+cdns.gigya.com

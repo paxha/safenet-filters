@@ -1,0 +1,45 @@
+# Our own entries. One domain per line; a domain also blocks its subdomains.
+# Lines starting with # are comments.
+
+# Ad networks and ad servers
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+adservice.google.com
+pagead2.googlesyndication.com
+amazon-adsystem.com
+adnxs.com
+adsrvr.org
+criteo.com
+criteo.net
+taboola.com
+outbrain.com
+moatads.com
+pubmatic.com
+rubiconproject.com
+openx.net
+casalemedia.com
+media.net
+smartadserver.com
+adform.net
+yieldmo.com
+3lift.com
+sharethrough.com
+teads.tv
+
+# In-app ad SDKs
+applovin.com
+applvn.com
+unityads.unity3d.com
+ads.mopub.com
+chartboost.com
+vungle.com
+adcolony.com
+inmobi.com
+supersonicads.com
+
+# Analytics and tracking
+google-analytics.com
+scorecardresearch.com
+quantserve.com
+hotjar.com

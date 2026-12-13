@@ -1,0 +1,58 @@
+# Domains the adult-content sources list that SafeNet does not block.
+# Each is a mainstream site, a CDN, or a shared host or registrar whose
+# subdomains belong to unrelated sites. Only the domain itself (and its
+# www. name) is dropped: subdomains the sources list on their own, such as
+# one adult site on a shared host, stay blocked.
+#
+# Content delivery networks
+b-cdn.net
+# Mainstream sites and apps
+character.ai
+xiaohongshu.com
+kinopoisk.ru
+opensea.io
+yandex.by
+cosmopolitan.com
+refinery29.com
+etonline.com
+yourtango.com
+southparkstudios.com
+ambitionbox.com
+period-calendar.com
+dramaboxdb.com
+# News
+ekstrabladet.dk
+super.cz
+vijaykarnataka.com
+nwsource.com
+# Shops
+suruga-ya.jp
+yes24.com
+hmv.co.jp
+cafepress.com
+booth.pm
+melonbooks.co.jp
+quoka.de
+# Analytics
+51.la
+# Shared hosting, registrars and free subdomain services
+in.net
+eu.cc
+sa.com
+de.vu
+online.fr
+unblog.fr
+50megs.com
+cpanel.site
+fasthosts.co.uk
+meusitehostgator.com.br
+101domain.com
+bigrock.com
+mob.com
+iha.ee
+# File and image hosts used by everyone
+chomikuj.pl
+cda.pl
+radikal.ru
+fastpic.ru
+fishki.net

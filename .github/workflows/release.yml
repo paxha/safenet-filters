@@ -1,0 +1,111 @@
+# Publishes a new version of the list, in either of two ways:
+#
+#   - push a version tag:   git tag v1.0.3 && git push origin v1.0.3
+#   - or on GitHub: Actions > Release list > Run workflow, and enter 1.0.3
+#     (the tag is then created on the latest commit of main)
+#
+# The action fetches the sources again, adds our own entries from custom/,
+# checks and de-duplicates everything, and publishes two files:
+#
+#   version.json  the version and the SHA-256 of the list (small; the app
+#                 reads this every few hours)
+#   domains.txt   the list itself (the app downloads it only when
+#                 version.json shows a newer version)
+#
+# They are published as a GitHub release named after the tag. The app reads
+# them from https://github.com/paxha/safenet-filters/releases/latest/download/
+
+name: Release list
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, like 1.0.3"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check the tag
+        id: tag
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            tag="v${INPUT_VERSION#v}"
+          else
+            tag="${GITHUB_REF_NAME}"
+          fi
+          if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tags must look like v1.0.3, not $tag"
+            exit 1
+          fi
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Check the version is newer than the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh release view --json tagName --jq .tagName 2>/dev/null || true)
+          if [ -n "$latest" ]; then
+            newest=$(printf '%s\n%s\n' "${latest#v}" "${{ steps.tag.outputs.version }}" | sort -V | tail -n1)
+            if [ "$newest" != "${{ steps.tag.outputs.version }}" ] || [ "${latest#v}" = "${{ steps.tag.outputs.version }}" ]; then
+              echo "::error::${{ steps.tag.outputs.tag }} is not newer than the latest release $latest. The app only updates to a higher version."
+              exit 1
+            fi
+          fi
+
+      - name: Build
+        run: python3 build.py --version "${{ steps.tag.outputs.version }}"
+
+      - name: Compare with the latest release
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p previous
+          if gh release download --pattern domains.txt --dir previous 2>/dev/null; then
+            strip() { grep -v '^#' "$1" | sort; }
+            added=$(comm -13 <(strip previous/domains.txt) <(strip dist/domains.txt) | wc -l)
+            removed=$(comm -23 <(strip previous/domains.txt) <(strip dist/domains.txt) | wc -l)
+            echo "summary=$added added and $removed removed since the last release." >> "$GITHUB_OUTPUT"
+          else
+            echo "summary=First release." >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(python3 -c "import json; print(json.load(open('dist/version.json'))['list']['blocked'])")
+          tag="${{ steps.tag.outputs.tag }}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            where=(--target "$GITHUB_SHA")
+          else
+            where=(--verify-tag)
+          fi
+          gh release create "$tag" dist/version.json dist/domains.txt \
+            "${where[@]}" \
+            --title "$tag" \
+            --notes "$count domains. ${{ steps.compare.outputs.summary }}" \
+            --latest
