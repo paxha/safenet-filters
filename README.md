@@ -93,8 +93,6 @@ The list includes domains from these projects (full licence texts in
 
 - Adult content: [The Block List Project](https://github.com/blocklistproject/Lists), released into the public domain (the Unlicense)
 - Adult content: [StevenBlack/hosts](https://github.com/StevenBlack/hosts) (porn-only), MIT licence, Copyright © 2026 Steven Black
-- Ads and trackers: [anudeepND/blacklist](https://github.com/anudeepND/blacklist), MIT licence, Copyright (c) 2018 Anudeep ND
-- Ads and trackers: [Perflyst/PiHoleBlocklist](https://github.com/Perflyst/PiHoleBlocklist), MIT licence, Copyright (c) 2018 Perflyst
 - Ads and trackers: [AdguardTeam/cname-trackers](https://github.com/AdguardTeam/cname-trackers), MIT licence, Copyright 2021 Adguard Software Ltd
 
 Found a domain that should be blocked, or a site that broke? Open an issue.

@@ -1,24 +1,6 @@
 {
   "sources": [
     {
-      "id": "anudeepnd-adservers",
-      "name": "anudeepND/blacklist (adservers.txt)",
-      "homepage": "https://github.com/anudeepND/blacklist",
-      "url": "https://raw.githubusercontent.com/anudeepND/blacklist/master/adservers.txt",
-      "format": "hosts",
-      "license": "MIT licence",
-      "copyright": "Copyright (c) 2018 Anudeep ND"
-    },
-    {
-      "id": "perflyst-sessionreplay",
-      "name": "Perflyst/PiHoleBlocklist (SessionReplay.txt)",
-      "homepage": "https://github.com/Perflyst/PiHoleBlocklist",
-      "url": "https://raw.githubusercontent.com/Perflyst/PiHoleBlocklist/master/SessionReplay.txt",
-      "format": "domains",
-      "license": "MIT licence",
-      "copyright": "Copyright (c) 2018 Perflyst"
-    },
-    {
       "id": "adguard-cname-original-trackers",
       "name": "AdguardTeam/cname-trackers (combined_original_trackers.txt)",
       "homepage": "https://github.com/AdguardTeam/cname-trackers",
