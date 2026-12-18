@@ -1,7 +1,10 @@
-# Publishes a new version of the list, in either of two ways:
+# Publishes a new version of the list, in any of three ways:
 #
+#   - by itself every Monday, with the next version number, if the list
+#     changed
 #   - push a version tag:   git tag v1.0.3 && git push origin v1.0.3
-#   - or on GitHub: Actions > Release list > Run workflow, and enter 1.0.3
+#   - or on GitHub: Actions > Release list > Run workflow, and enter 1.0.3, or
+#     leave it empty for the next number
 #     (the tag is then created on the latest commit of main)
 #
 # The action fetches the sources again, adds our own entries from custom/,
@@ -18,13 +21,19 @@
 name: Release list
 
 on:
+  schedule:
+    - cron: "37 2 * * 1"   # Monday 7:37 in Pakistan
   push:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
       version:
-        description: "Version to publish, like 1.0.3"
-        required: true
+        description: "Version to publish, like 1.0.3 (empty: the next one)"
+        required: false
+      allow_big_change:
+        description: "I looked at the changes: publish them even if they are large"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -38,6 +47,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
 
@@ -48,12 +58,16 @@ jobs:
       - name: Check the tag
         id: tag
         env:
+          GH_TOKEN: ${{ github.token }}
           INPUT_VERSION: ${{ inputs.version }}
         run: |
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            tag="${GITHUB_REF_NAME}"
+          elif [ -n "$INPUT_VERSION" ]; then
             tag="v${INPUT_VERSION#v}"
           else
-            tag="${GITHUB_REF_NAME}"
+            latest=$(gh release view --json tagName --jq .tagName)
+            tag="${latest%.*}.$(( ${latest##*.} + 1 ))"
           fi
           if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
             echo "::error::Tags must look like v1.0.3, not $tag"
@@ -75,37 +89,42 @@ jobs:
             fi
           fi
 
+      # Stops without publishing if a source looks broken, a site that must
+      # work would be blocked, or far more changed than usual. GitHub then
+      # emails the owner, and the apps keep the list they have.
       - name: Build
-        run: python3 build.py --version "${{ steps.tag.outputs.version }}"
-
-      - name: Compare with the latest release
-        id: compare
+        id: build
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.tag.outputs.version }}
+          ALLOW_BIG_CHANGE: ${{ inputs.allow_big_change }}
         run: |
-          mkdir -p previous
-          if gh release download --pattern domains.txt --dir previous 2>/dev/null; then
-            strip() { grep -v '^#' "$1" | sort; }
-            added=$(comm -13 <(strip previous/domains.txt) <(strip dist/domains.txt) | wc -l)
-            removed=$(comm -23 <(strip previous/domains.txt) <(strip dist/domains.txt) | wc -l)
-            echo "summary=$added added and $removed removed since the last release." >> "$GITHUB_OUTPUT"
-          else
-            echo "summary=First release." >> "$GITHUB_OUTPUT"
-          fi
+          gh release download --pattern domains.txt --dir previous
+          args=(--version "$VERSION" --previous previous/domains.txt)
+          if [ "$ALLOW_BIG_CHANGE" = "true" ]; then args+=(--allow-big-change); fi
+          python3 build.py "${args[@]}"
+          echo "changed=$(jq -r .changed dist/summary.json)" >> "$GITHUB_OUTPUT"
 
       - name: Publish
+        if: steps.build.outputs.changed == 'true' || github.event_name != 'schedule'
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          count=$(python3 -c "import json; print(json.load(open('dist/version.json'))['list']['blocked'])")
-          tag="${{ steps.tag.outputs.tag }}"
-          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
-            where=(--target "$GITHUB_SHA")
-          else
+          notes=$(jq -r '"\(.blocked) domains. \(.added) added and \(.removed) removed since the last release."
+            + (if .waiting | length > 0 then "\n\nLeft out until reviewed, because they are very popular: " + (.waiting | join(", ")) else "" end)' dist/summary.json)
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             where=(--verify-tag)
+          else
+            where=(--target "$GITHUB_SHA")
           fi
-          gh release create "$tag" dist/version.json dist/domains.txt \
-            "${where[@]}" \
-            --title "$tag" \
-            --notes "$count domains. ${{ steps.compare.outputs.summary }}" \
-            --latest
+          gh release create "$TAG" dist/version.json dist/domains.txt \
+            "${where[@]}" --title "$TAG" --notes "$notes" --latest
+
+      # GitHub switches schedules off after 60 days without a commit. Turning
+      # this one on again each week starts that count over.
+      - name: Keep the schedule running
+        if: always() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/release.yml/enable"

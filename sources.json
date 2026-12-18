@@ -56,5 +56,6 @@
     }
   ],
   "own_block": "custom/block.txt",
-  "own_allow": "custom/allow.txt"
+  "own_allow": "custom/allow.txt",
+  "must_pass": "custom/must-pass.txt"
 }

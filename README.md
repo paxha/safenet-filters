@@ -17,8 +17,9 @@ here updates every installed copy of the app within a few hours.
 | `custom/block.txt` | Our own entries: domains to block. |
 | `custom/allow.txt` | Our own entries: domains that must never be blocked. |
 | `custom/adult-exceptions.txt` | Mainstream sites, CDNs and shared hosts that an adult-content source lists as a whole domain. They are left out of that source; subdomains it lists on their own stay blocked. |
-| `build.py` | Fetches the sources, checks and de-duplicates every entry, and writes `dist/domains.txt` and `dist/version.json`. |
-| `.github/workflows/release.yml` | Runs `build.py` and publishes a release when a version tag is pushed. |
+| `custom/must-pass.txt` | Sites that must always work. A list that would block one is never published. |
+| `build.py` | Fetches the sources, checks and de-duplicates every entry, and writes `dist/domains.txt`, `dist/version.json` and `dist/summary.json`. |
+| `.github/workflows/release.yml` | Runs `build.py` and publishes a release every Monday, or when a version tag is pushed. |
 | `LICENSE` | MIT licence for this repository. |
 | `THIRD_PARTY_NOTICES.md` | The licences of the upstream lists. |
 
@@ -39,13 +40,24 @@ are wide (`*.`).
 In `custom/block.txt` and `custom/allow.txt`, write one plain domain per line;
 it covers the domain and all its subdomains.
 
-## Publishing a new version
+## Weekly releases
+
+Every Monday the **Release list** action rebuilds the list from its sources
+and, if anything changed, publishes it with the next version number. It stops
+without publishing when a source looks broken, a site in
+`custom/must-pass.txt` would be blocked, the list is outside the limits the app
+accepts, or more than 15% of the list changed. A newly listed domain among the
+5,000 most visited is left out and named in the release notes. To accept
+either, look at the changes and run the action by hand with "publish them even
+if they are large" ticked.
+
+## Publishing a new version by hand
 
 1. Change `custom/block.txt`, `custom/allow.txt` or `sources.json`, and commit.
 2. Publish it with the next version number, either way:
    - push a tag: `git tag v1.0.1 && git push origin main v1.0.1`
-   - or on GitHub: **Actions → Release list → Run workflow**, enter `1.0.1`
-     (it tags the latest commit of `main`).
+   - or on GitHub: **Actions → Release list → Run workflow**, enter `1.0.1`,
+     or leave it empty for the next number (it tags the latest commit of `main`).
 
 3. The **Release list** action checks the tag (it must look like `vX.Y.Z` and be
    newer than the latest release), builds the list, and publishes two files:
@@ -70,8 +82,9 @@ before the new one is out.
 ### Building locally
 
 ```sh
-python3 build.py --version 1.0.1
-# writes dist/domains.txt and dist/version.json
+python3 build.py --version 1.0.1 --previous domains.txt
+# compares with the latest release's domains.txt, and writes
+# dist/domains.txt, dist/version.json and dist/summary.json
 ```
 
 ## Credits and licence
