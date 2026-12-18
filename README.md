@@ -17,7 +17,6 @@ here updates every installed copy of the app within a few hours.
 | `custom/block.txt` | Our own entries: domains to block. |
 | `custom/allow.txt` | Our own entries: domains that must never be blocked. |
 | `custom/adult-exceptions.txt` | Mainstream sites, CDNs and shared hosts that an adult-content source lists as a whole domain. They are left out of that source; subdomains it lists on their own stay blocked. |
-| `custom/must-pass.txt` | Sites that must always work. A list that would block one is never published. |
 | `build.py` | Fetches the sources, checks and de-duplicates every entry, and writes `dist/domains.txt`, `dist/version.json` and `dist/summary.json`. |
 | `.github/workflows/release.yml` | Runs `build.py` and publishes a release every Monday, or when a version tag is pushed. |
 | `LICENSE` | MIT licence for this repository. |
@@ -43,13 +42,11 @@ it covers the domain and all its subdomains.
 ## Weekly releases
 
 Every Monday the **Release list** action rebuilds the list from its sources
-and, if anything changed, publishes it with the next version number. It stops
-without publishing when a source looks broken, a site in
-`custom/must-pass.txt` would be blocked, the list is outside the limits the app
-accepts, or more than 15% of the list changed. A newly listed domain among the
-5,000 most visited is left out and named in the release notes. To accept
-either, look at the changes and run the action by hand with "publish them even
-if they are large" ticked.
+and, if anything changed, publishes it with the next version number. The only
+check is that the app can use the list: every entry must be a valid domain, and
+the list must stay within what the app accepts (1,000 to 3,000,000 domains,
+48 MB). If it can't, or a source can't be downloaded, nothing is published and
+the app keeps the list it has.
 
 ## Publishing a new version by hand
 

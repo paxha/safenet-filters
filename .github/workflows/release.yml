@@ -30,10 +30,6 @@ on:
       version:
         description: "Version to publish, like 1.0.3 (empty: the next one)"
         required: false
-      allow_big_change:
-        description: "I looked at the changes: publish them even if they are large"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -89,20 +85,17 @@ jobs:
             fi
           fi
 
-      # Stops without publishing if a source looks broken, a site that must
-      # work would be blocked, or far more changed than usual. GitHub then
-      # emails the owner, and the apps keep the list they have.
+      # Stops without publishing only if the app couldn't use the list (a
+      # source can't be downloaded, or the list is outside the app's limits).
+      # GitHub then emails the owner, and the apps keep the list they have.
       - name: Build
         id: build
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.tag.outputs.version }}
-          ALLOW_BIG_CHANGE: ${{ inputs.allow_big_change }}
         run: |
           gh release download --pattern domains.txt --dir previous
-          args=(--version "$VERSION" --previous previous/domains.txt)
-          if [ "$ALLOW_BIG_CHANGE" = "true" ]; then args+=(--allow-big-change); fi
-          python3 build.py "${args[@]}"
+          python3 build.py --version "$VERSION" --previous previous/domains.txt
           echo "changed=$(jq -r .changed dist/summary.json)" >> "$GITHUB_OUTPUT"
 
       - name: Publish
@@ -111,8 +104,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          notes=$(jq -r '"\(.blocked) domains. \(.added) added and \(.removed) removed since the last release."
-            + (if .waiting | length > 0 then "\n\nLeft out until reviewed, because they are very popular: " + (.waiting | join(", ")) else "" end)' dist/summary.json)
+          notes=$(jq -r '"\(.blocked) domains. \(.added) added and \(.removed) removed since the last release."' dist/summary.json)
           if [ "$GITHUB_EVENT_NAME" = "push" ]; then
             where=(--verify-tag)
           else

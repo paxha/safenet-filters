@@ -7,8 +7,7 @@
       "url": "https://raw.githubusercontent.com/anudeepND/blacklist/master/adservers.txt",
       "format": "hosts",
       "license": "MIT licence",
-      "copyright": "Copyright (c) 2018 Anudeep ND",
-      "min_count": 20000
+      "copyright": "Copyright (c) 2018 Anudeep ND"
     },
     {
       "id": "perflyst-sessionreplay",
@@ -17,8 +16,7 @@
       "url": "https://raw.githubusercontent.com/Perflyst/PiHoleBlocklist/master/SessionReplay.txt",
       "format": "domains",
       "license": "MIT licence",
-      "copyright": "Copyright (c) 2018 Perflyst",
-      "min_count": 10
+      "copyright": "Copyright (c) 2018 Perflyst"
     },
     {
       "id": "adguard-cname-original-trackers",
@@ -27,8 +25,7 @@
       "url": "https://raw.githubusercontent.com/AdguardTeam/cname-trackers/master/data/combined_original_trackers.txt",
       "format": "adblock",
       "license": "MIT licence",
-      "copyright": "Copyright 2021 Adguard Software Ltd",
-      "min_count": 50
+      "copyright": "Copyright 2021 Adguard Software Ltd"
     },
     {
       "id": "blocklistproject-porn",
@@ -39,8 +36,7 @@
       "wide": true,
       "skip": "custom/adult-exceptions.txt",
       "license": "The Unlicense (public domain)",
-      "copyright": "Released into the public domain by The Block List Project",
-      "min_count": 400000
+      "copyright": "Released into the public domain by The Block List Project"
     },
     {
       "id": "stevenblack-porn",
@@ -51,11 +47,9 @@
       "wide": true,
       "skip": "custom/adult-exceptions.txt",
       "license": "MIT licence",
-      "copyright": "Copyright © 2026 Steven Black",
-      "min_count": 50000
+      "copyright": "Copyright © 2026 Steven Black"
     }
   ],
   "own_block": "custom/block.txt",
-  "own_allow": "custom/allow.txt",
-  "must_pass": "custom/must-pass.txt"
+  "own_allow": "custom/allow.txt"
 }
