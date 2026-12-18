@@ -1,0 +1,28 @@
+# Domains the automatic sources may not add, because blocking them for every
+# app breaks something people need. Unlike allow.txt this doesn't unblock
+# anything: a name here can still come from another source or block.txt.
+# One per line; a line also covers its subdomains.
+
+# Checks that let people sign in or pay (HUMAN/PerimeterX).
+protechts.net
+# Accessibility tools on web pages (accessiBe).
+acsbapp.com
+# Serves Snapchat's own pages and files too.
+sc-static.net
+# Google's own service domain; its ad names are listed one by one elsewhere.
+gvt2.com
+# Websites people open on purpose.
+admob.com
+doubleclick.com
+azerion.com
+# Links in shopping deals and newsletters go through these, and stop working.
+anrdoezrs.net
+awin1.com
+dotomi.com
+dpbolvw.net
+g2afse.com
+gotrackier.com
+jdoqocy.com
+kqzyfj.com
+ojrq.net
+tkqlhce.com

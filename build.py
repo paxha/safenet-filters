@@ -105,6 +105,20 @@ def fetch(source, cache_dir):
     return text
 
 
+def fetch_exceptions(source):
+    """The domains this source's own allow rules need in some place. A browser
+    can allow them there only; DNS can't, so they aren't blocked at all."""
+    names = set()
+    for url in source.get("exceptions", []):
+        request = urllib.request.Request(url, headers={"User-Agent": "safenet-blocklist-build"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            text = response.read().decode("utf-8", errors="replace")
+        for name in re.findall(r"^@@\|\|([a-z0-9._-]+)", text, re.MULTILINE | re.IGNORECASE):
+            parts = name.lower().strip(".").split(".")
+            names.update(".".join(parts[i:]) for i in range(len(parts) - 1))
+    return names
+
+
 def read_list(path):
     """The blocked entries of a published domains.txt."""
     with open(path, encoding="utf-8") as handle:
@@ -155,8 +169,12 @@ def main():
     # on many subdomains) cover the domain and its subdomains.
     exact, wide = set(), set()
     counts = []
+    held = read_own(config["own_hold"])
     for source in config["sources"]:
         names = parse(fetch(source, args.cache), source["format"])
+        if "exceptions" in source:
+            excepted = fetch_exceptions(source)
+            names = {name for name in names if name not in excepted and not covered(name, held)}
         counts.append((source, len(names)))
         if source.get("skip"):
             # Mainstream sites, CDNs and shared hosts an adult list names as a
@@ -212,6 +230,9 @@ def main():
         ]
     header += [
         f"# - SafeNet's own entries: {len(own)} domains",
+        "#",
+        "# This list as a whole is shared under CC BY-SA 3.0, because it is adapted from",
+        "# EasyList: https://creativecommons.org/licenses/by-sa/3.0/",
         "#",
         "# The MIT licence notice, which applies to each MIT-licensed source above:",
         "#",

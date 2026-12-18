@@ -6,6 +6,18 @@ notices are reproduced here as it requires. The Block List Project is in the
 public domain; its notice is reproduced for credit. The same notices are repeated at
 the top of every published `domains.txt`.
 
+## EasyList and EasyPrivacy
+
+https://easylist.to/ (source: https://github.com/easylist/easylist)
+
+By The EasyList authors (https://easylist.to/), used under the Creative Commons
+Attribution-ShareAlike 3.0 Unported licence:
+https://creativecommons.org/licenses/by-sa/3.0/
+
+Changes: only rules that block a whole domain are used, without the domains
+EasyList allows in some places and those in `custom/hold.txt`. The published
+`domains.txt` is shared under the same licence.
+
 ## The Block List Project
 
 https://github.com/blocklistproject/Lists (file `alt-version/porn-nl.txt`)

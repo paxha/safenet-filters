@@ -16,6 +16,7 @@ here updates every installed copy of the app within a few hours.
 | `sources.json` | The upstream lists we include, with their licence and copyright. |
 | `custom/block.txt` | Our own entries: domains to block. |
 | `custom/allow.txt` | Our own entries: domains that must never be blocked. |
+| `custom/hold.txt` | Domains EasyList and EasyPrivacy may not add, because blocking them for every app breaks something people need (sign-in checks, shopping links). It doesn't unblock anything. |
 | `custom/adult-exceptions.txt` | Mainstream sites, CDNs and shared hosts that an adult-content source lists as a whole domain. They are left out of that source; subdomains it lists on their own stay blocked. |
 | `build.py` | Fetches the sources, checks and de-duplicates every entry, and writes `dist/domains.txt`, `dist/version.json` and `dist/summary.json`. |
 | `.github/workflows/release.yml` | Runs `build.py` and publishes a release every Monday, or when a version tag is pushed. |
@@ -93,6 +94,7 @@ The list includes domains from these projects (full licence texts in
 
 - Adult content: [The Block List Project](https://github.com/blocklistproject/Lists), released into the public domain (the Unlicense)
 - Adult content: [StevenBlack/hosts](https://github.com/StevenBlack/hosts) (porn-only), MIT licence, Copyright © 2026 Steven Black
+- Ads and trackers: [EasyList and EasyPrivacy](https://easylist.to/) by The EasyList authors, Creative Commons Attribution-ShareAlike 3.0; the published list is shared under the same licence
 - Ads and trackers: [AdguardTeam/cname-trackers](https://github.com/AdguardTeam/cname-trackers), MIT licence, Copyright 2021 Adguard Software Ltd
 
 Found a domain that should be blocked, or a site that broke? Open an issue.
